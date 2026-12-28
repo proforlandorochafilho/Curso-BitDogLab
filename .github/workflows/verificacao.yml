@@ -1,0 +1,59 @@
+name: Verificacao do curso
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes-nativos:
+    name: Testes C nativos
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar CMake e Ninja
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
+
+      - name: Executar testes de logica
+        working-directory: BitDogLab_00
+        run: bash Testes/verificar.sh
+
+      - name: Executar ensaio da Unidade 01
+        working-directory: 01_00/Testes
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -pedantic \
+            -I. ensaio.c ../Independente/rgb_250/main.c -o ensaio
+          ./ensaio
+
+  firmwares-arm:
+    name: Compilacao cruzada Arm
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar Pico SDK 2.1.1
+        uses: actions/checkout@v4
+        with:
+          repository: raspberrypi/pico-sdk
+          ref: 2.1.1
+          path: pico-sdk
+          submodules: recursive
+
+      - name: Instalar ferramentas Arm
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc-arm-none-eabi \
+            libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+
+      - name: Compilar os 18 firmwares
+        working-directory: BitDogLab_00
+        env:
+          PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
+        run: cmake -DALVO=TODOS -P Ferramentas/compilar.cmake
+
+      - name: Validar UF2
+        working-directory: BitDogLab_00
+        run: python3 Testes/verificar_uf2.py

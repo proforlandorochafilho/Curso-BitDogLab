@@ -12,6 +12,25 @@
 | Extensão Pico | O importador oficial preparou cada cópia. A tarefa gerada de compilação foi executada em Linux. A interação com a interface do Windows e a transferência USB são etapas independentes. |
 | Placa e instrumento | LED do P01 observado e fotografias das sete variantes com pontos de prova. Consulte os [resultados e limites](BANCADA.md). |
 
+## Verificação automatizada desta contribuição
+
+O fluxo [`verificacao.yml`](../.github/workflows/verificacao.yml) executa a partir de
+pull requests e alterações na branch principal:
+
+- os 18 testes de lógica em C com CMake, Ninja e CTest;
+- o ensaio nativo da Unidade 01;
+- a compilação cruzada dos 18 firmwares com o Pico SDK 2.1.1;
+- a estrutura dos 18 arquivos UF2 gerados.
+
+Em Linux, o ensaio completo pode ser repetido localmente por
+`bash BitDogLab_00/Testes/verificar.sh` e pela execução do
+`01_00/Testes/ensaio.c`, conforme as instruções desta edição.
+
+Na revisão de 2026-12-28, a contribuição passou na validação dos 18 testes
+C nativos, no ensaio nativo da Unidade 01 e na compilação cruzada dos 18
+firmwares com o Pico SDK 2.1.1. Os arquivos UF2 gerados passaram pela
+validação estrutural de 512 bytes.
+
 O ambiente de verificação utilizou CMake 3.31.6, Ninja, GCC Arm 14.2.1, SDK Pico 2.1.1, picotool 2.1.1 e um compilador C nativo para as simulações. A máquina Windows da bancada também usou CMake 3.31.5. Os resultados do Windows são atribuídos apenas às práticas com registro do operador. No P09_GP18 foram confirmados os dois métodos.
 
 Os arquivos compilados são gerados localmente e ficam fora do Git. Uma nova data de compilação, mudança no SDK ou no compilador pode alterar os arquivos produzidos. A comparação byte a byte indicada na tabela foi feita no mesmo ambiente.
